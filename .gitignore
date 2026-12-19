@@ -1,0 +1,15 @@
+# Anexos originales del reto
+Anexos-Originales/
+anexos/
+anexos-originales/
+
+# Archivos temporales
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
