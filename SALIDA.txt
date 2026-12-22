@@ -11,6 +11,10 @@ Líneas con datos sensibles detectadas: 2
 Líneas enmascaradas:
 2026-10-17 02:09:31 UTC DEBUG [DATOS SENSIBLES ENMASCARADOS]
 2026-10-17 02:09:44 UTC DEBUG [DATOS SENSIBLES ENMASCARADOS]
+Monitoreo del consumo de memoria:
+2026-10-17 02:14:08 UTC: Servidor 01, 91 %, ADVERTENCIA, variación sin medición anterior.
+2026-10-17 02:22:40 UTC: Servidor 01, 96 %, CRÍTICO, variación +5 puntos porcentuales.
+2026-10-17 02:29:58 UTC: Servidor 01, 99 %, CRÍTICO, variación +3 puntos porcentuales.
 Bots con aumentos de duración superiores al 50 %:
 Bot 05: promedio inicial 22 min (2026-10-13 a 2026-10-15), último día 44 min (2026-10-19), aumento 100 %.
 Días con tasa de éxito inferior al 100 %:

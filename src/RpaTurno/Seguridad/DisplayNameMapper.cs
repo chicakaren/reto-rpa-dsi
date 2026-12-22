@@ -7,6 +7,7 @@ public sealed class DisplayNameMapper
     private readonly bool _showOriginalNames;
     private readonly Dictionary<string, string> _botNames = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _queueNames = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _serverNames = new(StringComparer.Ordinal);
 
     public DisplayNameMapper(bool showOriginalNames)
     {
@@ -33,11 +34,24 @@ public sealed class DisplayNameMapper
         }
     }
 
+    public void RegisterServers(IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+
+        foreach (var name in names)
+        {
+            GetServerName(name);
+        }
+    }
+
     public string GetBotName(string originalName) =>
         _showOriginalNames ? originalName : GetOrAdd(_botNames, originalName, "Bot");
 
     public string GetQueueName(string originalName) =>
         _showOriginalNames ? originalName : GetOrAdd(_queueNames, originalName, "Cola");
+
+    public string GetServerName(string originalName) =>
+        GetOrAdd(_serverNames, originalName, "Servidor");
 
     private static string GetOrAdd(
         Dictionary<string, string> names,

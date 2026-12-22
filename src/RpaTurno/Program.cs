@@ -24,6 +24,7 @@ internal static class Program
             var lines = File.ReadAllLines(Path.Combine(args[0], "anexo_a.txt"));
             currentStage = "análisis (conteo y enmascaramiento)";
             var analysis = new AnexoAAnalyzer().Analyze(lines);
+            var memoryFindings = new AnexoAAnalyzer().AnalyzeMemoryUsage(lines);
             var masking = new SensitiveDataMasker().MaskSensitiveLines(lines);
 
             currentAnnex = "B";
@@ -60,6 +61,7 @@ internal static class Program
             var displayNames = new DisplayNameMapper(showOriginalNames);
             displayNames.RegisterBots(anexoBRecords.Select(record => record.Bot));
             displayNames.RegisterQueues(queues.Select(queue => queue.QueueName));
+            displayNames.RegisterServers(memoryFindings.Select(finding => finding.Measurement.ServerId));
 
             Console.WriteLine("Conteo por nivel:");
             foreach (var level in new[] { "DEBUG", "INFO", "WARN", "ERROR", "FATAL" })
@@ -84,6 +86,31 @@ internal static class Program
             foreach (var maskedLine in masking.MaskedLines)
             {
                 Console.WriteLine(maskedLine);
+            }
+
+            Console.WriteLine("Monitoreo del consumo de memoria:");
+            if (memoryFindings.Count == 0)
+            {
+                Console.WriteLine("No hay datos disponibles para realizar el chequeo; esto no confirma que la memoria esté en condiciones normales.");
+            }
+
+            foreach (var finding in memoryFindings)
+            {
+                var measurement = finding.Measurement;
+                var timestamp = measurement.TimestampUtc.ToString(
+                    "yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+                var status = finding.Status switch
+                {
+                    MemoryUsageStatus.Normal => "NORMAL",
+                    MemoryUsageStatus.Warning => "ADVERTENCIA",
+                    MemoryUsageStatus.Critical => "CRÍTICO",
+                    _ => "DESCONOCIDO"
+                };
+
+                Console.WriteLine(
+                    $"{timestamp}: {displayNames.GetServerName(measurement.ServerId)}, " +
+                    $"{measurement.Percentage.ToString("0.##", CultureInfo.InvariantCulture)} %, " +
+                    $"{status}, variación {FormatMemoryVariation(finding.ChangeFromPreviousPercentagePoints)}.");
             }
 
             Console.WriteLine("Bots con aumentos de duración superiores al 50 %:");
@@ -178,4 +205,11 @@ internal static class Program
             return 1;
         }
     }
+
+    private static string FormatMemoryVariation(decimal? change) => change switch
+    {
+        null => "sin medición anterior",
+        > 0m => $"+{change.Value.ToString("0.##", CultureInfo.InvariantCulture)} puntos porcentuales",
+        _ => $"{change.Value.ToString("0.##", CultureInfo.InvariantCulture)} puntos porcentuales"
+    };
 }

@@ -28,6 +28,15 @@ internal static class Program
         ("Protección de ERROR con datos sensibles", TestSensitiveErrorDoesNotLeak),
         ("Línea inválida protegida sin interrumpir el procesamiento", TestInvalidSensitiveLineDoesNotStopProcessing),
         ("Protección de campos sensibles con espacios", TestSensitiveFieldsWithSpaces),
+        ("Consumo inferior al 90 % es normal", () => TestMemoryStatus("89", MemoryUsageStatus.Normal)),
+        ("Consumo del 90 % es advertencia", () => TestMemoryStatus("90", MemoryUsageStatus.Warning)),
+        ("Consumo del 94 % es advertencia", () => TestMemoryStatus("94", MemoryUsageStatus.Warning)),
+        ("Consumo del 95 % es crítico", () => TestMemoryStatus("95", MemoryUsageStatus.Critical)),
+        ("Aumento de memoria calculado en puntos porcentuales", TestMemoryIncrease),
+        ("Disminución de memoria calculada en puntos porcentuales", TestMemoryDecrease),
+        ("Porcentajes inválidos excluidos del análisis", TestInvalidMemoryPercentagesExcluded),
+        ("Orden cronológico y comparación independiente por servidor", TestMemoryOrderAndServerIsolation),
+        ("Nombres de servidores siempre generalizados", TestServerNamesAlwaysGeneric),
         ("Aumento de duración del 60 % identificado", () => TestSixtyPercentIncrease(anexoBCsvPath)),
         ("Aumento de duración del 50 % excluido", () => TestExactlyFiftyPercentExcluded(anexoBCsvPath)),
         ("Tasas de éxito inferiores al 100 % identificadas", () => TestLowSuccessRates(anexoBCsvPath)),
@@ -59,6 +68,98 @@ internal static class Program
 
         return failures == 0 ? 0 : 1;
     }
+
+    private static void TestMemoryStatus(string percentage, MemoryUsageStatus expectedStatus)
+    {
+        var findings = new AnexoAAnalyzer().AnalyzeMemoryUsage(
+            [MemoryLog("2026-10-14 01:00:00", "servidor-demo", percentage)]);
+
+        Ensure(findings.Count == 1 && findings[0].Status == expectedStatus,
+            "La medición no recibió el estado esperado.");
+    }
+
+    private static void TestMemoryIncrease()
+    {
+        var findings = new AnexoAAnalyzer().AnalyzeMemoryUsage(
+        [
+            MemoryLog("2026-10-14 01:00:00", "servidor-demo", "89"),
+            MemoryLog("2026-10-14 01:05:00", "servidor-demo", "90"),
+            MemoryLog("2026-10-14 01:10:00", "servidor-demo", "95")
+        ]);
+
+        Ensure(findings.Count == 3 &&
+               findings[0].ChangeFromPreviousPercentagePoints is null &&
+               findings[1].ChangeFromPreviousPercentagePoints == 1m &&
+               findings[2].ChangeFromPreviousPercentagePoints == 5m,
+            "No se calcularon correctamente los aumentos entre mediciones.");
+    }
+
+    private static void TestMemoryDecrease()
+    {
+        var findings = new AnexoAAnalyzer().AnalyzeMemoryUsage(
+        [
+            MemoryLog("2026-10-14 01:00:00", "servidor-demo", "98"),
+            MemoryLog("2026-10-14 01:05:00", "servidor-demo", "85")
+        ]);
+
+        Ensure(findings.Count == 2 &&
+               findings[1].ChangeFromPreviousPercentagePoints == -13m,
+            "No se calculó correctamente la disminución entre mediciones.");
+    }
+
+    private static void TestInvalidMemoryPercentagesExcluded()
+    {
+        var findings = new AnexoAAnalyzer().AnalyzeMemoryUsage(
+        [
+            MemoryLog("2026-10-14 01:00:00", "servidor-demo", "90"),
+            MemoryLog("2026-10-14 01:05:00", "servidor-demo", "-1"),
+            MemoryLog("2026-10-14 01:10:00", "servidor-demo", "101"),
+            MemoryLog("2026-10-14 01:15:00", "servidor-demo", "sin-dato"),
+            MemoryLog("2026-10-14 01:20:00", "servidor-demo", "95")
+        ]);
+
+        Ensure(findings.Count == 2 &&
+               findings[0].Status == MemoryUsageStatus.Warning &&
+               findings[1].Status == MemoryUsageStatus.Critical &&
+               findings[1].ChangeFromPreviousPercentagePoints == 5m,
+            "Un porcentaje inválido generó una alerta o alteró la variación.");
+    }
+
+    private static void TestMemoryOrderAndServerIsolation()
+    {
+        var findings = new AnexoAAnalyzer().AnalyzeMemoryUsage(
+        [
+            MemoryLog("2026-10-14 01:10:00", "servidor-a", "95"),
+            MemoryLog("2026-10-14 01:05:00", "servidor-b", "92"),
+            MemoryLog("2026-10-14 01:00:00", "servidor-a", "90"),
+            MemoryLog("2026-10-14 01:00:00", "servidor-b", "88")
+        ]);
+
+        var serverA = findings.Where(item => item.Measurement.ServerId == "servidor-a").ToArray();
+        var serverB = findings.Where(item => item.Measurement.ServerId == "servidor-b").ToArray();
+        Ensure(serverA.Length == 2 && serverB.Length == 2 &&
+               serverA[0].Measurement.Percentage == 90m &&
+               serverA[0].ChangeFromPreviousPercentagePoints is null &&
+               serverA[1].Measurement.Percentage == 95m &&
+               serverA[1].ChangeFromPreviousPercentagePoints == 5m &&
+               serverB[0].Measurement.Percentage == 88m &&
+               serverB[0].ChangeFromPreviousPercentagePoints is null &&
+               serverB[1].Measurement.Percentage == 92m &&
+               serverB[1].ChangeFromPreviousPercentagePoints == 4m,
+            "El orden cronológico o el aislamiento entre servidores no se respetó.");
+    }
+
+    private static void TestServerNamesAlwaysGeneric()
+    {
+        var displayNames = new DisplayNameMapper(showOriginalNames: true);
+        displayNames.RegisterServers(["servidor-demo"]);
+
+        Ensure(displayNames.GetServerName("servidor-demo") == "Servidor 01",
+            "El identificador técnico del servidor no se generalizó.");
+    }
+
+    private static string MemoryLog(string timestamp, string server, string percentage) =>
+        $"{timestamp} UTC WARN [monitor-demo] Uso de memoria en {server}: {percentage}% (14.2 GB / 16 GB)";
 
     private static void TestSixtyPercentIncrease(string csvPath)
     {
