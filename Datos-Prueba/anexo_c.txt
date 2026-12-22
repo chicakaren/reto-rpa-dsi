@@ -1,0 +1,8 @@
+== PARTE 1 · ESTADO DE COLAS ==
+
+cola                  mensajes_listos  sin_confirmar  consumidores  edad_mensaje_mas_antiguo
+q.demo.sin_consumidor              12              0             0   2 horas
+q.demo.activa                       7              2             1   3 minutos
+q.demo.vacia                        0              0             0   -
+q.demo.a.dlq                      101              0             0   1 dia
+q.demo.b.dlq                      100              0             0   2 horas

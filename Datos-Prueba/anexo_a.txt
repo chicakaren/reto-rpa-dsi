@@ -1,0 +1,7 @@
+2026-10-14 01:00:00 UTC DEBUG [worker-demo] Inicio de validacion
+2026-10-14 01:01:00 UTC INFO [worker-demo] Procesamiento iniciado
+2026-10-14 01:02:00 UTC WARN [monitor-demo] Uso elevado de memoria
+2026-10-14 01:03:00 UTC ERROR [worker-demo] Error de procesamiento
+2026-10-14 01:04:00 UTC DEBUG [worker-demo] payload=DEMO-001 paciente_id=DOC-FICTICIO-001 nombre="Persona Prueba Alfa" dx=DX-FICTICIO.1 valor=12345
+2026-10-14 01:05:00 UTC ERROR [worker-demo] Error de conexion
+2026-10-14 01:06:00 UTC FATAL [supervisor-demo] Proceso detenido

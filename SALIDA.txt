@@ -1,0 +1,33 @@
+﻿Conteo por nivel:
+DEBUG: 2
+INFO: 20
+WARN: 4
+ERROR: 12
+FATAL: 1
+Primer ERROR:
+UTC: 2026-10-17 02:31:14
+Colombia (UTC-5): 2026-10-16 21:31:14
+Líneas con datos sensibles detectadas: 2
+Líneas enmascaradas:
+2026-10-17 02:09:31 UTC DEBUG [DATOS SENSIBLES ENMASCARADOS]
+2026-10-17 02:09:44 UTC DEBUG [DATOS SENSIBLES ENMASCARADOS]
+Bots con aumentos de duración superiores al 50 %:
+Bot 05: promedio inicial 22 min (2026-10-13 a 2026-10-15), último día 44 min (2026-10-19), aumento 100 %.
+Días con tasa de éxito inferior al 100 %:
+Bot 02: 2026-10-15, tasa de éxito 92 %.
+Bot 02: 2026-10-16, tasa de éxito 92 %.
+Bot 02: 2026-10-17, tasa de éxito 92 %.
+Bot 02: 2026-10-18, tasa de éxito 92 %.
+Bot 02: 2026-10-19, tasa de éxito 92 %.
+Bot 03: 2026-10-14, tasa de éxito 0 %.
+Bot 03: 2026-10-16, tasa de éxito 0 %.
+Bot 03: 2026-10-17, tasa de éxito 0 %.
+Bot 03: 2026-10-18, tasa de éxito 0 %.
+Bot 03: 2026-10-19, tasa de éxito 0 %.
+Bot 01: 2026-10-17, tasa de éxito 0 %.
+Bot 01: 2026-10-18, tasa de éxito 0 %.
+Bot 01: 2026-10-19, tasa de éxito 0 %.
+Colas de trabajo con mensajes pendientes y sin consumidores:
+Cola 01: 1030 mensajes listos, 0 consumidores.
+Colas DLQ con más de 100 mensajes:
+Cola 03: 3200 mensajes en total (3200 listos, 0 sin confirmar).

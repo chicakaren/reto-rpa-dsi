@@ -1,0 +1,13 @@
+bot,cliente,nivel_servicio,schedule_esperado,fecha,ejecuciones_esperadas,ejecuciones_ok,ejecuciones_error,tasa_exito,duracion_promedio_min
+bot_demo_a,Cliente Demo A,Elite,diario,2026-10-14,2,2,0,100%,10
+bot_demo_a,Cliente Demo A,Elite,diario,2026-10-15,2,1,1,50%,12
+bot_demo_a,Cliente Demo A,Elite,diario,2026-10-16,2,2,0,100%,8
+bot_demo_a,Cliente Demo A,Elite,diario,2026-10-17,2,2,0,100%,16
+bot_demo_b,Cliente Demo B,Critical,diario,2026-10-14,1,1,0,100%,20
+bot_demo_b,Cliente Demo B,Critical,diario,2026-10-15,1,1,0,100%,20
+bot_demo_b,Cliente Demo B,Critical,diario,2026-10-16,1,0,1,0%,20
+bot_demo_b,Cliente Demo B,Critical,diario,2026-10-17,1,1,0,100%,30
+bot_demo_c,Cliente Demo C,Standard,lunes a viernes,2026-10-14,1,1,0,100%,5
+bot_demo_c,Cliente Demo C,Standard,lunes a viernes,2026-10-15,1,1,0,100%,5
+bot_demo_c,Cliente Demo C,Standard,lunes a viernes,2026-10-16,1,1,0,100%,5
+bot_demo_c,Cliente Demo C,Standard,lunes a viernes,2026-10-17,0,0,0,0%,0

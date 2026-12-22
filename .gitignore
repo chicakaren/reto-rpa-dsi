@@ -13,3 +13,7 @@ venv/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+
+# Artefactos de compilación de .NET
+**/bin/
+**/obj/
